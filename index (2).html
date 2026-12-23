@@ -132,6 +132,20 @@ nav.tabs button.on{color:var(--gold2)}
 .accbody{padding:0 2px 12px;font-size:14px;line-height:1.95}
 .tafrow{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed #12314f}
 .tafrow:last-child{border-bottom:0}
+.sel{background:#0e3355;border:1px solid #22527c;color:var(--txt);border-radius:10px;padding:8px 6px;font-size:13px;font-family:inherit;max-width:150px}
+.audwrap{margin-top:10px;background:#07203a;border:1px solid #123a5c;border-radius:12px;padding:9px 10px}
+.audwrap audio{width:100%;height:38px;margin-top:6px}
+.seg{display:flex;gap:6px;background:#082035;border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:10px}
+.seg button{flex:1;min-height:38px;border-radius:9px;font-size:14px;font-weight:700;color:var(--dim)}
+.seg button.on{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#04182C}
+.adh{background:#082035;border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:10px}
+.adh.full{border-color:#2f7a5c;background:#072a26}
+.adht{font-family:"Noto Naskh Arabic","Traditional Arabic",serif;font-size:18px;line-height:2}
+.adhfoot{display:flex;align-items:center;gap:8px;margin-top:9px}
+.adhcnt{flex:1;min-height:42px;border-radius:10px;background:#0e3355;border:1px solid #22527c;font-size:14px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
+.adh.full .adhcnt{background:#14532d;border-color:#2f7a5c;color:#c9f7d9}
+.adhrst{width:42px;height:42px;border-radius:10px;background:#08263f;border:1px solid var(--line);color:var(--dim);font-size:16px}
+.ref{font-size:11px;color:#6c86a1;line-height:1.75;margin-top:8px;border-top:1px dashed #12314f;padding-top:6px}
 .tafrow .tno{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:var(--gold2);border:1px solid #2a4a6b;background:#08223a;font-variant-numeric:tabular-nums}
 #toast{position:fixed;right:14px;left:14px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:60;background:#123c5f;border:1px solid #2b5f8c;color:#fff;padding:11px 14px;border-radius:12px;font-size:14px;opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none;text-align:center}
 #toast.on{opacity:1;transform:none}
@@ -148,7 +162,7 @@ section.view.on{display:block}
       <div class="mark">۞</div>
       <div>
         <h1>قرآن وأحاديث</h1>
-        <small id="hdrSub">ورد يومي · جزء عمّ والأربعون النووية</small>
+        <small id="hdrSub">المصحف كامل · الأربعون النووية · أذكار</small>
       </div>
     </div>
     <button class="btn sm ghost" id="installBtn" hidden>تثبيت</button>
@@ -198,19 +212,21 @@ section.view.on{display:block}
           <button data-n="1">١×</button><button data-n="3">٣×</button><button data-n="5">٥×</button>
         </div>
       </div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn sm" id="dlAll" style="flex:1">⤓ نزّل صوت جزء عمّ كله (≈٧٠ ميجا)</button>
+      <div class="row" style="margin-top:10px">
+        <span class="muted" style="flex:1">القارئ</span>
+        <select id="recSel" class="sel"></select>
       </div>
-      <div class="muted" id="dlNote" style="margin-top:6px">بعد التنزيل التلاوة بتشتغل من غير نت خالص.</div>
+      <div class="muted" style="margin-top:8px">تنزيل الصوت للأوفلاين بقى لكل سورة لوحدها من جوّه السورة.</div>
     </div>
-    <div class="foot">التلاوة: محمود خليل الحصري — مرتل (everyayah.com)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
+    <div class="foot">التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
+<br>أذكار الصباح والمساء مسموعة بصوت مشاري العفاسي (أرشيف الإنترنت)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
   </section>
 
   <section class="view" id="v-list">
     <div class="card">
       <div class="spread">
-        <h2>سور جزء عمّ</h2>
-        <span class="muted">٧٨ – ١١٤</span>
+        <h2>المصحف كامل</h2>
+        <span class="muted">١١٤ سورة</span>
       </div>
       <div class="slist" id="surahList"></div>
     </div>
@@ -222,6 +238,9 @@ section.view.on{display:block}
       <div class="surah-head">
         <div class="nm" id="shName"></div>
         <div class="sub" id="shSub"></div>
+      </div>
+      <div class="row" style="gap:8px;margin:4px 0 8px">
+        <button class="btn sm" id="dlSurah" style="flex:1">⤓ نزّل صوت السورة</button>
       </div>
       <div class="basmala" id="shBasmala"></div>
       <div id="ayahs"></div>
@@ -249,6 +268,30 @@ section.view.on{display:block}
       <p class="muted" style="margin:6px 0 2px">٤٢ حديثًا — النص والتخريج من sunnah.com.</p>
       <div id="hadList"></div>
     </div>
+  </section>
+
+  <section class="view" id="v-adhkar">
+    <div class="card">
+      <div class="spread">
+        <h2>أذكار الصباح والمساء</h2>
+        <span class="muted" id="adhProg"></span>
+      </div>
+      <p class="muted" style="margin:6px 0 0">من «حصن المسلم» — سعيد بن علي بن وهف القحطاني. اضغط العدّاد بعد كل مرة.</p>
+      <div class="audwrap">
+        <div class="muted" id="adhAudLbl">سماع الأذكار بصوت مشاري العفاسي</div>
+        <audio id="adhAudio" controls preload="none"></audio>
+      </div>
+      <div class="seg" id="adhSel">
+        <button data-s="morning" class="on">الصباح</button>
+        <button data-s="evening">المساء</button>
+      </div>
+      <div class="bar" style="margin:12px 0 2px"><i id="adhBar" style="width:0%"></i></div>
+      <div id="adhList"></div>
+    </div>
+    <div class="card">
+      <button class="btn wide ghost" id="adhReset">تصفير عدّادات النهاردة</button>
+    </div>
+    <div class="foot">الأذكار وأسانيدها من كتاب «حصن المسلم» لحافظ أحمد حكمي (جمع سعيد بن علي بن وهف القحطاني).</div>
   </section>
 
   <section class="view" id="v-progress">
@@ -289,6 +332,7 @@ section.view.on{display:block}
     </div>
     <div class="row" style="gap:8px">
       <span class="cnt" id="plCnt">١ من ٣</span>
+      <select id="plRec" class="sel"></select>
       <div class="reps" id="plReps">
         <button data-n="1">١×</button><button data-n="3">٣×</button><button data-n="5">٥×</button>
       </div>
@@ -300,6 +344,7 @@ section.view.on{display:block}
   <button class="on" data-view="home"><span class="ic">📖</span>الورد</button>
   <button data-view="list"><span class="ic">☰</span>القرآن</button>
   <button data-view="hadith"><span class="ic">🕌</span>الأحاديث</button>
+  <button data-view="adhkar"><span class="ic">🌤</span>الأذكار</button>
   <button data-view="progress"><span class="ic">📊</span>التقدم</button>
 </nav>
 
@@ -319,29 +364,75 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 let toastT=null;
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2800);}
 
-let TAF={},SAB={};
+let TAF={},SAB={},ADH=null;let adhSec="morning";
 async function boot(){
   try{
-    const rs=await Promise.all(["quran.json","hadiths.json","tafsir.json","sabab.json"].map(u=>fetch(u,{cache:"no-cache"})));
+    const rs=await Promise.all(["quran.json","hadiths.json","adhkar.json"].map(u=>fetch(u,{cache:"no-cache"})));
     Q=await rs[0].json(); H=await rs[1].json();
-    try{TAF=(await rs[2].json()).surahs||{};}catch(e){TAF={};}
-    try{SAB=await rs[3].json();}catch(e){SAB={};}
+    try{ADH=await rs[2].json();}catch(e){ADH=null;}
+    (async()=>{try{TAF=(await (await fetch("tafsir.json")).json()).surahs||{};}catch(e){}
+               try{SAB=await (await fetch("sabab.json")).json();}catch(e){}})();
   }catch(e){
     $("#wirdBody").textContent="مش قادر أحمّل النصوص. افتح الصفحة مرة والنت شغال، وبعدها هتشتغل أوفلاين.";
     $("#hadBody").textContent="—";
     return;
   }
-  Q.surahs.forEach(s=>{byN[s.n]=s;TOTAL+=s.count;});
-  renderHome();renderList();renderHadiths();renderProgress();syncSel();
+  Q.surahs.forEach(s=>{byN[s.n]=s;if(s.n>=78)TOTAL+=s.count;});
+  renderHome();renderList();renderHadiths();renderProgress();renderAdhkar();syncSel();
+}
+
+/* ---------- adhkar ---------- */
+function adhInit(){
+  if(!S.adh||S.adh.d!==today()){S.adh={d:today(),c:{}};save();}
+}
+function adhCount(sec,i){return (S.adh&&S.adh.c[sec+"#"+i])||0;}
+const ADHAUD={morning:"https://archive.org/download/adkar_sabah_masae_safar/adkar_affassi_assaba7.mp3",
+              evening:"https://archive.org/download/adkar_sabah_masae_safar/adkar_affassi_lmasae.mp3"};
+function renderAdhkar(){
+  if(!ADH)return;
+  adhInit();
+  const sec=ADH.sections.find(s=>s.k===adhSec)||ADH.sections[0];
+  const au=$("#adhAudio");
+  if(au){
+    if(au.dataset.k!==sec.k){try{au.pause();}catch(e){} au.src=ADHAUD[sec.k]; au.dataset.k=sec.k; au.load();}
+    const lb=$("#adhAudLbl");
+    if(lb)lb.textContent="سماع "+(sec.k==="morning"?"أذكار الصباح":"أذكار المساء")+" بصوت مشاري العفاسي (تسجيل كامل)";
+  }
+  const items=sec.items;let done=0;
+  const box=$("#adhList");if(!box)return;
+  box.innerHTML="";
+  items.forEach((it,i)=>{
+    const c=adhCount(sec.k,i),full=c>=it.n;
+    if(full)done++;
+    const el=document.createElement("div");
+    el.className="adh"+(full?" full":"");
+    el.innerHTML='<div class="adht">'+it.t+'</div>'+
+      '<div class="adhfoot"><span class="chip">×'+ar(it.n)+'</span>'+
+      '<button class="adhcnt">'+ar(c)+" / "+ar(it.n)+'</button>'+
+      '<button class="adhrst" aria-label="تصفير">↺</button></div>'+
+      (it.r?'<div class="ref">حصن المسلم: '+it.r+'</div>':'');
+    el.querySelector(".adhcnt").onclick=()=>{
+      const cur=adhCount(sec.k,i);
+      S.adh.c[sec.k+"#"+i]=(cur>=it.n)?0:cur+1;
+      save();renderAdhkar();
+      if(cur+1===it.n&&navigator.vibrate)navigator.vibrate(30);
+    };
+    el.querySelector(".adhrst").onclick=()=>{S.adh.c[sec.k+"#"+i]=0;save();renderAdhkar();};
+    box.appendChild(el);
+  });
+  const pct=items.length?Math.round(done/items.length*100):0;
+  $("#adhBar").style.width=pct+"%";
+  $("#adhProg").textContent=ar(done)+" / "+ar(items.length);
+  $$("#adhSel button").forEach(b=>b.classList.toggle("on",b.dataset.s===sec.k));
 }
 
 /* ---------- quran progress ---------- */
-function nextPos(){for(const s of Q.surahs){const m=S.mem[s.n]||0;if(m<s.count)return{s:s.n,a:m+1};}return null;}
+function nextPos(){for(const s of Q.surahs){if(s.n<78)continue;const m=S.mem[s.n]||0;if(m<s.count)return{s:s.n,a:m+1};}return null;}
 function wirdItems(n){const p=nextPos();if(!p)return[];const out=[];let s=p.s,a=p.a;
   while(out.length<n){const su=byN[s];if(!su)break;out.push({s,a});a++;if(a>su.count){s++;a=1;if(!byN[s])break;}}return out;}
 function doneToday(){return !!(S.hist[today()]&&S.hist[today()].done)}
-function memorizedAyahs(){let n=0;for(const s of Q.surahs)n+=Math.min(S.mem[s.n]||0,s.count);return n;}
-function fullSurahs(){return Q.surahs.filter(s=>(S.mem[s.n]||0)>=s.count).length}
+function memorizedAyahs(){let n=0;for(const s of Q.surahs){if(s.n<78)continue;n+=Math.min(S.mem[s.n]||0,s.count);}return n;}
+function fullSurahs(){return Q.surahs.filter(s=>s.n>=78&&(S.mem[s.n]||0)>=s.count).length}
 function streak(){let n=0;const d=new Date();
   for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     if(S.hist[k]&&S.hist[k].done){n++;d.setDate(d.getDate()-1);}else break;}return n;}
@@ -466,7 +557,9 @@ let curSurah=null;
 function openSurah(n,focusAyah){
   curSurah=n;const s=byN[n];
   $("#shName").textContent=s.name;
-  $("#shSub").textContent=ar(s.count)+" آية · جزء عمّ";
+  $("#shSub").textContent=ar(s.count)+" آية"+(s.n>=78?" · جزء عمّ":"");
+  const dl=$("#dlSurah");
+  if(dl){dl.onclick=()=>dlSurah(s);dl.textContent="⤓ نزّل صوت السورة";}
   $("#shBasmala").textContent=Q.basmala;
   const box=$("#ayahs");box.innerHTML="";
   const m=S.mem[n]||0;
@@ -538,20 +631,36 @@ function renderProgress(){
 /* ---------- views ---------- */
 function show(v){
   $$("section.view").forEach(x=>x.classList.remove("on"));
-  const map={home:"v-home",list:"v-list",surah:"v-surah",hadith:"v-hadith",progress:"v-progress"};
+  const map={home:"v-home",list:"v-list",surah:"v-surah",hadith:"v-hadith",adhkar:"v-adhkar",progress:"v-progress"};
   $("#"+map[v]).classList.add("on");
   $$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||(v==="surah"&&b.dataset.view==="list")));
 }
-$$("nav.tabs button").forEach(b=>b.onclick=()=>{stopAll();show(b.dataset.view);if(b.dataset.view==="home")renderHome();});
+$$("nav.tabs button").forEach(b=>b.onclick=()=>{stopAll();show(b.dataset.view);if(b.dataset.view==="home")renderHome();if(b.dataset.view==="adhkar")renderAdhkar();});
+$("#adhSel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;adhSec=b.dataset.s;renderAdhkar();});
+$("#adhReset").onclick=()=>{if(!ADH)return;S.adh={d:today(),c:{}};save();renderAdhkar();toast("عدّادات النهاردة اتصفّرت");};
 $("#backBtn").onclick=()=>{stopAll();show("list");};
 
 /* ---------- audio ---------- */
 const audio=new Audio();audio.preload="none";
 let pl={list:[],i:0,rep:0,playing:false,title:""};
+const RECITERS=[
+  {id:"husary",name:"الحصري",dir:"Husary_128kbps",cdn:"ar.husary"},
+  {id:"alafasy",name:"العفاسي",dir:"Alafasy_128kbps",cdn:"ar.alafasy"},
+  {id:"basit",name:"عبد الباسط",dir:"Abdul_Basit_Murattal_192kbps",cdn:""},
+  {id:"minshawi",name:"المنشاوي",dir:"Minshawy_Murattal_128kbps",cdn:"ar.minshawi"},
+  {id:"sudais",name:"السديس",dir:"Abdurrahmaan_As-Sudais_192kbps",cdn:""}
+];
+function reciter(){return RECITERS.find(r=>r.id===S.reciter)||RECITERS[0];}
 function audioUrl(s,a,fb){
-  const su=byN[s];
-  if(fb)return "https://cdn.islamic.network/quran/audio/128/ar.husary/"+(su.start+a-1)+".mp3";
-  return "https://everyayah.com/data/Husary_128kbps/"+pad3(s)+pad3(a)+".mp3";
+  const su=byN[s], r=reciter();
+  if(fb&&r.cdn)return "https://cdn.islamic.network/quran/audio/128/"+r.cdn+"/"+(su.start+a-1)+".mp3";
+  return "https://everyayah.com/data/"+r.dir+"/"+pad3(s)+pad3(a)+".mp3";
+}
+function buildReciters(){
+  const html=RECITERS.map(r=>'<option value="'+r.id+'"'+(S.reciter===r.id?' selected':'')+'>'+r.name+'</option>').join("");
+  const a=$("#recSel"), b=$("#plRec");
+  if(a)a.innerHTML=html;
+  if(b)b.innerHTML=html;
 }
 function playList(list,title){
   if(!list.length)return;
@@ -607,7 +716,9 @@ $("#plClose").onclick=()=>{stopAll();};
 $$("#plReps button").forEach(b=>b.onclick=()=>{S.repeat=+b.dataset.n;save();pl.rep=0;syncSel();updatePlayer();});
 $("#repSel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.repeat=+b.dataset.n;save();syncSel();updatePlayer();});
 $("#dailySel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.daily=+b.dataset.n;save();syncSel();renderHome();});
+$$("#recSel,#plRec").forEach(el=>el.addEventListener("change",e=>setReciter(e.currentTarget.value)));
 function syncSel(){
+  buildReciters();
   $$("#repSel button").forEach(b=>b.classList.toggle("on",+b.dataset.n===(S.repeat||3)));
   $$("#dailySel button").forEach(b=>b.classList.toggle("on",+b.dataset.n===(S.daily||5)));
   $$("#plReps button").forEach(b=>b.classList.toggle("on",+b.dataset.n===(S.repeat||3)));
@@ -623,23 +734,22 @@ async function cacheWird(items,btn){
   btn.disabled=false;btn.textContent=old;
   toast(ok===items.length?"صوت الورد اتخزن — هيشتغل من غير نت":"اتخزن "+ar(ok)+" من "+ar(items.length));
 }
-let dlStop=false;
-$("#dlAll").onclick=async ev=>{
-  const btn=ev.currentTarget;
-  if(dlStop){dlStop=false;btn.disabled=false;btn.textContent="⤓ نزّل صوت جزء عمّ كله (≈٧٠ ميجا)";return;}
-  dlStop=false;btn.textContent="للإيقاف اضغط تاني";
-  let ok=0,fail=0;const all=[];
-  Q.surahs.forEach(s=>s.ayahs.forEach(a=>all.push({s:s.n,a:a.i})));
-  for(let i=0;i<all.length;i++){
-    if(dlStop)break;
-    try{await fetch(audioUrl(all[i].s,all[i].a),{cache:"reload"});ok++;}catch(e){fail++;}
-    if(i%5===0)btn.textContent="بنزّل "+ar(i+1)+" / "+ar(all.length);
+async function dlSurah(su){
+  const btn=$("#dlSurah");if(!btn||btn.disabled)return;
+  btn.disabled=true;let ok=0;
+  for(let i=0;i<su.ayahs.length;i++){
+    btn.textContent="بنزّل "+ar(i+1)+" / "+ar(su.ayahs.length);
+    try{await fetch(audioUrl(su.n,su.ayahs[i].i),{cache:"reload"});ok++;}catch(e){}
   }
-  btn.textContent="⤓ نزّل صوت جزء عمّ كله (≈٧٠ ميجا)";
-  $("#dlNote").textContent="اتخزن "+ar(ok)+" آية"+(fail?" · فشل "+ar(fail):"")+" — جاهزة للأوفلاين.";
-  toast(dlStop?"اتوقف التنزيل":"خلص التنزيل");
-};
-
+  btn.disabled=false;
+  btn.textContent=ok===su.ayahs.length?"✓ الصوت متخزن":"اتخزن "+ar(ok)+" من "+ar(su.ayahs.length);
+  toast(ok===su.ayahs.length?"السورة جاهزة للأوفلاين ("+reciter().name+")":"نزل جزء من السورة بس — جرّب تاني");
+}
+function setReciter(id){
+  S.reciter=id;save();buildReciters();
+  if(pl.list.length&&pl.playing)playCur();
+  const dl=$("#dlSurah");if(dl)dl.textContent="⤓ نزّل صوت السورة";
+}
 /* ---------- recording ---------- */
 let rec=null,chunks=[],recTimer=null,recStart=0;
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("hifz",1);

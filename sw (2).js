@@ -1,13 +1,12 @@
 /* حفظ جزء عمّ — service worker */
-const V = "hifz-v4";
+const V = "hifz-v7";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./quran.json",
   "./hadiths.json",
-  "./tafsir.json",
-  "./sabab.json",
+  "./adhkar.json",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png"
