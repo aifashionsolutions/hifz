@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قرآن وأحاديث</title>
 <meta name="theme-color" content="#04182C">
+<meta name="app-version" content="2026-12-23.3">
 <meta name="description" content="ورد يومي: جزء عمّ بالتلاوة والتسميع، والأربعون النووية. يعمل من غير نت.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -218,7 +219,7 @@ section.view.on{display:block}
       </div>
       <div class="muted" style="margin-top:8px">تنزيل الصوت للأوفلاين بقى لكل سورة لوحدها من جوّه السورة.</div>
     </div>
-    <div class="foot">التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
+    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-23.3</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
 <br>أذكار الصباح والمساء مسموعة بصوت مشاري العفاسي (أرشيف الإنترنت)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
   </section>
 
@@ -377,7 +378,7 @@ async function boot(){
     $("#hadBody").textContent="—";
     return;
   }
-  Q.surahs.forEach(s=>{byN[s.n]=s;TOTAL+=s.count;});
+  Q.surahs.forEach(s=>{byN[s.n]=s;if(s.n>=78)TOTAL+=s.count;});
   renderHome();renderList();renderHadiths();renderProgress();renderAdhkar();syncSel();
 }
 
@@ -427,12 +428,12 @@ function renderAdhkar(){
 }
 
 /* ---------- quran progress ---------- */
-function nextPos(){for(const s of Q.surahs){const m=S.mem[s.n]||0;if(m<s.count)return{s:s.n,a:m+1};}return null;}
+function nextPos(){for(const s of Q.surahs){if(s.n<78)continue;const m=S.mem[s.n]||0;if(m<s.count)return{s:s.n,a:m+1};}return null;}
 function wirdItems(n){const p=nextPos();if(!p)return[];const out=[];let s=p.s,a=p.a;
   while(out.length<n){const su=byN[s];if(!su)break;out.push({s,a});a++;if(a>su.count){s++;a=1;if(!byN[s])break;}}return out;}
 function doneToday(){return !!(S.hist[today()]&&S.hist[today()].done)}
-function memorizedAyahs(){let n=0;for(const s of Q.surahs)n+=Math.min(S.mem[s.n]||0,s.count);return n;}
-function fullSurahs(){return Q.surahs.filter(s=>(S.mem[s.n]||0)>=s.count).length}
+function memorizedAyahs(){let n=0;for(const s of Q.surahs){if(s.n<78)continue;n+=Math.min(S.mem[s.n]||0,s.count);}return n;}
+function fullSurahs(){return Q.surahs.filter(s=>s.n>=78&&(S.mem[s.n]||0)>=s.count).length}
 function streak(){let n=0;const d=new Date();
   for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     if(S.hist[k]&&S.hist[k].done){n++;d.setDate(d.getDate()-1);}else break;}return n;}
