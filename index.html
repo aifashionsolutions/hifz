@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قرآن وأحاديث</title>
 <meta name="theme-color" content="#04182C">
-<meta name="app-version" content="2026-12-27.5">
+<meta name="app-version" content="2026-12-27.6">
 <meta name="description" content="ورد يومي: جزء عمّ بالتلاوة والتسميع، والأربعون النووية. يعمل من غير نت.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
@@ -224,7 +224,7 @@ body.playerOn .pagewrap{height:calc(100dvh - 330px)}
       </div>
       <div class="muted" style="margin-top:8px">تنزيل الصوت للأوفلاين بقى لكل سورة لوحدها من جوّه السورة.</div>
     </div>
-    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.5</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
+    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.6</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
 <br>أذكار الصباح والمساء مسموعة بصوت مشاري العفاسي (أرشيف الإنترنت)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
   </section>
 
@@ -402,6 +402,10 @@ async function boot(){
   Q.surahs.forEach(s=>{byN[s.n]=s;if(s.n>=78)TOTAL+=s.count;});
   renderHome();renderList();renderHadiths();renderProgress();renderAdhkar();syncSel();
   curPage=(S.pg&&S.pg>0&&S.pg<=PAGES.length)?S.pg:1;setPageMode(true);
+  const qm=location.search.match(/[?&](?:surah|s)=(\d+)/);
+  const hm=location.hash.match(/^#s(\d+)$/);
+  const dn=+((qm&&qm[1])||(hm&&hm[1])||0);
+  if(dn&&byN[dn])openSurah(dn,1);
 }
 
 /* ---------- adhkar ---------- */
@@ -568,6 +572,7 @@ function openSurah(n,focusAyah){
   });
   renderAbout(n);
   show("surah");renderRecs(n);
+  try{history.replaceState(null,"","#s"+n);}catch(e){}
   if(focusAyah){const el=$("#ay"+focusAyah);if(el)setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),60);}
   window.scrollTo({top:0,behavior:"instant"});
 }
@@ -704,7 +709,7 @@ window.addEventListener("resize",()=>{if(pageMode&&PAGES)fitPage();});
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{stopAll();show(b.dataset.view);if(b.dataset.view==="home")renderHome();if(b.dataset.view==="adhkar")renderAdhkar();if(b.dataset.view==="list")setPageMode(pageMode);});
 $("#adhSel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;adhSec=b.dataset.s;renderAdhkar();});
 $("#adhReset").onclick=()=>{if(!ADH)return;S.adh={d:today(),c:{}};save();renderAdhkar();toast("عدّادات النهاردة اتصفّرت");};
-$("#backBtn").onclick=()=>{stopAll();show("list");};
+$("#backBtn").onclick=()=>{stopAll();try{history.replaceState(null,"",location.pathname);}catch(e){}show("list");};
 
 /* ---------- audio ---------- */
 const audio=new Audio();audio.preload="none";
