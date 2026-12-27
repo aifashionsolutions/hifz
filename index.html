@@ -428,8 +428,6 @@ function markDone(items){items.forEach(it=>{S.mem[it.s]=Math.max(S.mem[it.s]||0,
 /* ---------- home ---------- */
 function renderHome(){
   if(!Q)return;
-  const d=new Date();
-  $("#todayLbl").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
   const mem=memorizedAyahs();
   $("#allBar").style.width=(mem/TOTAL*100).toFixed(1)+"%";
   $("#stAyah").textContent=ar(mem);
