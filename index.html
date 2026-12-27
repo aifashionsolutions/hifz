@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قرآن وأحاديث</title>
 <meta name="theme-color" content="#04182C">
-<meta name="app-version" content="2026-12-27.2">
+<meta name="app-version" content="2026-12-27.3">
 <meta name="description" content="ورد يومي: جزء عمّ بالتلاوة والتسميع، والأربعون النووية. يعمل من غير نت.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -205,7 +205,7 @@ section.view.on{display:block}
       </div>
       <div class="muted" style="margin-top:8px">تنزيل الصوت للأوفلاين بقى لكل سورة لوحدها من جوّه السورة.</div>
     </div>
-    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.2</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
+    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.3</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
 <br>أذكار الصباح والمساء مسموعة بصوت مشاري العفاسي (أرشيف الإنترنت)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
   </section>
 
@@ -290,7 +290,6 @@ section.view.on{display:block}
         <div class="stat"><b id="pHad">٠</b><span>حديث من ٤٢</span></div>
       </div>
       <div class="bar" style="margin:12px 0 0"><i id="pBar" style="width:0%"></i></div>
-      <div class="muted" style="margin-top:8px" id="pDays"></div>
     </div>
     <div class="card">
       <h2>سورة سورة</h2>
@@ -571,8 +570,6 @@ function renderProgress(){
   $("#pSurah").textContent=ar(fullSurahs());
   $("#pHad").textContent=ar(Object.keys(S.had).length);
   $("#pBar").style.width=(mem/TOTAL*100).toFixed(1)+"%";
-  const days=Object.keys(S.hist).filter(k=>S.hist[k].done).length;
-  $("#pDays").textContent="أيام ورد مكتملة: "+ar(days)+" · أطول تتابع حالي: "+ar(streak())+" يوم";
   const box=$("#progressList");box.innerHTML="";
   Q.surahs.forEach(s=>{
     const m=S.mem[s.n]||0,pct=Math.round(m/s.count*100);
