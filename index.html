@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قرآن وأحاديث</title>
 <meta name="theme-color" content="#04182C">
-<meta name="app-version" content="2026-12-23.3">
+<meta name="app-version" content="2026-12-27.1">
 <meta name="description" content="ورد يومي: جزء عمّ بالتلاوة والتسميع، والأربعون النووية. يعمل من غير نت.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -175,14 +175,6 @@ section.view.on{display:block}
   <section class="view on" id="v-home">
     <div class="card">
       <div class="spread">
-        <h2>ورد القرآن النهاردة</h2>
-        <span class="muted" id="todayLbl"></span>
-      </div>
-      <div id="wirdBody" class="muted">بيحمّل…</div>
-    </div>
-
-    <div class="card">
-      <div class="spread">
         <h2>حديث النهاردة</h2>
         <span class="muted" id="hadLbl"></span>
       </div>
@@ -201,12 +193,6 @@ section.view.on{display:block}
 
     <div class="card">
       <h2>إعدادات</h2>
-      <div class="row" style="margin-top:8px">
-        <span class="muted" style="flex:1">آيات في اليوم</span>
-        <div class="reps" id="dailySel">
-          <button data-n="3">٣</button><button data-n="5">٥</button><button data-n="7">٧</button><button data-n="10">١٠</button>
-        </div>
-      </div>
       <div class="row" style="margin-top:10px">
         <span class="muted" style="flex:1">تكرار التلاوة</span>
         <div class="reps" id="repSel">
@@ -219,7 +205,7 @@ section.view.on{display:block}
       </div>
       <div class="muted" style="margin-top:8px">تنزيل الصوت للأوفلاين بقى لكل سورة لوحدها من جوّه السورة.</div>
     </div>
-    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-23.3</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
+    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.1</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
 <br>أذكار الصباح والمساء مسموعة بصوت مشاري العفاسي (أرشيف الإنترنت)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
   </section>
 
@@ -342,7 +328,7 @@ section.view.on{display:block}
 </div>
 
 <nav class="tabs">
-  <button class="on" data-view="home"><span class="ic">📖</span>الورد</button>
+  <button class="on" data-view="home"><span class="ic">📖</span>الرئيسية</button>
   <button data-view="list"><span class="ic">☰</span>القرآن</button>
   <button data-view="hadith"><span class="ic">🕌</span>الأحاديث</button>
   <button data-view="adhkar"><span class="ic">🌤</span>الأذكار</button>
@@ -374,8 +360,7 @@ async function boot(){
     (async()=>{try{TAF=(await (await fetch("tafsir.json")).json()).surahs||{};}catch(e){}
                try{SAB=await (await fetch("sabab.json")).json();}catch(e){}})();
   }catch(e){
-    $("#wirdBody").textContent="مش قادر أحمّل النصوص. افتح الصفحة مرة والنت شغال، وبعدها هتشتغل أوفلاين.";
-    $("#hadBody").textContent="—";
+    $("#hadBody").textContent="مش قادر أحمّل النصوص. افتح الصفحة مرة والنت شغال، وبعدها هتشتغل أوفلاين.";
     return;
   }
   Q.surahs.forEach(s=>{byN[s.n]=s;if(s.n>=78)TOTAL+=s.count;});
@@ -445,31 +430,6 @@ function renderHome(){
   if(!Q)return;
   const d=new Date();
   $("#todayLbl").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
-  const body=$("#wirdBody");
-  const all=nextPos();
-  if(!all){
-    body.innerHTML='<div class="wird-surah">خلّصت جزء عمّ كله 🎉</div><p class="muted">راجع اللي حفظته من تاب القرآن.</p>';
-  }else{
-    const items=wirdItems(S.daily);
-    const a=items[0],b=items[items.length-1],first=byN[a.s];
-    body.innerHTML=
-      '<div class="wird-surah">'+first.name+'</div>'+
-      '<div class="muted">آية '+ar(a.a)+' — '+ar(b.a)+' · '+ar(items.length)+' آيات'+
-        (a.s!==b.s?' (وبعدها '+byN[b.s].name+')':'')+'</div>'+
-      '<div class="bar" style="margin:10px 0 12px"><i style="width:'+Math.round((S.mem[a.s]||0)/first.count*100)+'%"></i></div>'+
-      '<div class="row" style="gap:8px;flex-wrap:wrap">'+
-        '<button class="btn gold" id="wPlay" style="flex:1;min-width:130px">▶ شغّل الورد</button>'+
-        '<button class="btn" id="wOpen" style="flex:1;min-width:100px">افتح الورد</button>'+
-      '</div>'+
-      '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">'+
-        '<button class="btn sm '+(doneToday()?'ghost gold':'gold')+'" id="wDone" style="flex:1">'+(doneToday()?'✓ ورد النهاردة خلص':'خلصت الورد')+'</button>'+
-        '<button class="btn sm" id="wCache" style="flex:1">⤓ نزّل الصوت</button>'+
-      '</div>';
-    $("#wPlay").onclick=()=>{playList(items,"ورد "+first.name);};
-    $("#wOpen").onclick=()=>{openSurah(a.s,a.a);};
-    $("#wDone").onclick=()=>{if(doneToday()){toast("ورد النهاردة خلص بالفعل");return;}markDone(items);toast("تمام — اتسجل ورد النهاردة");};
-    $("#wCache").onclick=ev=>cacheWird(items,ev.currentTarget);
-  }
   const mem=memorizedAyahs();
   $("#allBar").style.width=(mem/TOTAL*100).toFixed(1)+"%";
   $("#stAyah").textContent=ar(mem);
@@ -716,7 +676,7 @@ $("#plNext").onclick=()=>{if(pl.i<pl.list.length-1){pl.i++;pl.rep=0;playCur();}e
 $("#plClose").onclick=()=>{stopAll();};
 $$("#plReps button").forEach(b=>b.onclick=()=>{S.repeat=+b.dataset.n;save();pl.rep=0;syncSel();updatePlayer();});
 $("#repSel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.repeat=+b.dataset.n;save();syncSel();updatePlayer();});
-$("#dailySel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.daily=+b.dataset.n;save();syncSel();renderHome();});
+const dsel=$("#dailySel");if(dsel)dsel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.daily=+b.dataset.n;save();syncSel();renderHome();});
 $$("#recSel,#plRec").forEach(el=>el.addEventListener("change",e=>setReciter(e.currentTarget.value)));
 function syncSel(){
   buildReciters();
