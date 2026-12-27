@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قرآن وأحاديث</title>
 <meta name="theme-color" content="#04182C">
-<meta name="app-version" content="2026-12-27.3">
+<meta name="app-version" content="2026-12-27.4">
 <meta name="description" content="ورد يومي: جزء عمّ بالتلاوة والتسميع، والأربعون النووية. يعمل من غير نت.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -153,6 +154,23 @@ nav.tabs button.on{color:var(--gold2)}
 section.view{display:none}
 section.view.on{display:block}
 .foot{text-align:center;color:#6c86a1;font-size:11px;padding:18px 0 8px;line-height:1.8}
+
+/* ---------- mushaf pages ---------- */
+.modebar{display:flex;gap:8px;margin:0 0 10px}
+.modebar button{flex:1;padding:9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--dim)}
+.modebar button.on{background:var(--gold);color:#04182C;font-weight:700;border-color:var(--gold)}
+.pagewrap{display:flex;flex-direction:column;height:calc(100dvh - 232px);min-height:340px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px 6px;overflow:hidden}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.pnav{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:12.5px;color:var(--gold2);white-space:nowrap}
+.ptitle{display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--dim);min-width:0}
+.ptitle b{color:var(--gold2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.pagetext{flex:1;overflow:hidden;text-align:justify;text-align-last:center;line-height:2.02;font-family:"Amiri Quran","Noto Naskh Arabic",serif;color:var(--txt);direction:rtl;padding:4px 2px}
+.payah{cursor:pointer;border-radius:6px}
+.payah:active{background:rgba(216,178,74,.14)}
+.pmk{color:var(--gold2);font-size:.74em;padding:0 2px}
+.psura{text-align:center;color:var(--gold2);font-weight:700;margin:6px 0 2px;font-size:1.05em}
+.pbasmala{text-align:center;color:var(--gold2);font-size:.92em;margin:0 0 6px}
+.pagefoot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-top:6px;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -205,12 +223,30 @@ section.view.on{display:block}
       </div>
       <div class="muted" style="margin-top:8px">تنزيل الصوت للأوفلاين بقى لكل سورة لوحدها من جوّه السورة.</div>
     </div>
-    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.3</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
+    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.4</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
 <br>أذكار الصباح والمساء مسموعة بصوت مشاري العفاسي (أرشيف الإنترنت)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
   </section>
 
   <section class="view" id="v-list">
-    <div class="card">
+    <div class="modebar">
+      <button id="mPages" class="on" type="button">صفحات المصحف</button>
+      <button id="mList" type="button">قايمة السور</button>
+    </div>
+
+    <div class="pagewrap" id="pageWrap">
+      <div class="pagehead">
+        <button class="pnav" id="pPrev" type="button">‹ السابقة</button>
+        <div class="ptitle"><b id="pSurahName">—</b><span>صفحة <span id="pNum">١</span> <span id="pOf"></span></span></div>
+        <button class="pnav" id="pNext" type="button">التالية ›</button>
+      </div>
+      <div class="pagetext" id="pageText"></div>
+      <div class="pagefoot">
+        <button class="btn sm ghost" id="pOpenSurah" type="button">افتح السورة</button>
+        <span class="muted">اضغط أي آية تسمعها · اسحب لتقليب الصفحة</span>
+      </div>
+    </div>
+
+    <div class="card" id="listCard" hidden>
       <div class="spread">
         <h2>المصحف كامل</h2>
         <span class="muted">١١٤ سورة</span>
@@ -353,8 +389,8 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 let TAF={},SAB={},ADH=null;let adhSec="morning";
 async function boot(){
   try{
-    const rs=await Promise.all(["quran.json","hadiths.json","adhkar.json"].map(u=>fetch(u,{cache:"no-cache"})));
-    Q=await rs[0].json(); H=await rs[1].json();
+    const rs=await Promise.all(["quran.json","hadiths.json","adhkar.json","pages.json"].map(u=>fetch(u,{cache:"no-cache"})));
+    Q=await rs[0].json(); H=await rs[1].json(); PAGES=await rs[3].json();
     try{ADH=await rs[2].json();}catch(e){ADH=null;}
     (async()=>{try{TAF=(await (await fetch("tafsir.json")).json()).surahs||{};}catch(e){}
                try{SAB=await (await fetch("sabab.json")).json();}catch(e){}})();
@@ -364,6 +400,7 @@ async function boot(){
   }
   Q.surahs.forEach(s=>{byN[s.n]=s;if(s.n>=78)TOTAL+=s.count;});
   renderHome();renderList();renderHadiths();renderProgress();renderAdhkar();syncSel();
+  curPage=(S.pg&&S.pg>0&&S.pg<=PAGES.length)?S.pg:1;setPageMode(true);
 }
 
 /* ---------- adhkar ---------- */
@@ -591,7 +628,79 @@ function show(v){
   $("#"+map[v]).classList.add("on");
   $$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||(v==="surah"&&b.dataset.view==="list")));
 }
-$$("nav.tabs button").forEach(b=>b.onclick=()=>{stopAll();show(b.dataset.view);if(b.dataset.view==="home")renderHome();if(b.dataset.view==="adhkar")renderAdhkar();});
+/* ---------- mushaf pages ---------- */
+let PAGES=null,curPage=1,pageMode=true;
+function ayahsOfPage(p){
+  const d=PAGES[p-1];if(!d)return[];
+  const out=[];let s=d.s,a=d.a;
+  for(let guard=0;guard<500;guard++){
+    const su=byN[s];if(!su)break;
+    out.push({s,a});
+    if(s===d.es&&a===d.ea)break;
+    a++;if(a>su.count){s++;a=1;}
+  }
+  return out;
+}
+function renderPage(p){
+  if(!PAGES||!Q)return;
+  p=Math.max(1,Math.min(PAGES.length,p));
+  curPage=p;S.pg=p;save();
+  const list=ayahsOfPage(p);
+  const names=[];let html="";
+  list.forEach(it=>{
+    const su=byN[it.s];if(!su)return;
+    if(it.a===1){
+      names.push(su.name);
+      html+='<div class="psura">'+su.name+'</div>';
+      if(it.s!==1&&it.s!==9)html+='<div class="pbasmala">'+Q.basmala+'</div>';
+    }
+    const t=su.ayahs[it.a-1].t;
+    html+='<span class="payah" data-s="'+it.s+'" data-a="'+it.a+'">'+t+'<span class="pmk">﴿'+ar(it.a)+'﴾</span> </span>';
+  });
+  const box=$("#pageText");box.innerHTML=html;
+  $("#pNum").textContent=ar(p);
+  $("#pOf").textContent="من "+ar(PAGES.length);
+  $("#pSurahName").textContent=names.join(" · ")||(byN[PAGES[p-1].s]||{name:""}).name;
+  fitPage();
+}
+function fitPage(){
+  const box=$("#pageText");if(!box)return;
+  let size=27,guard=0;
+  box.style.fontSize=size+"px";
+  while(box.scrollHeight>box.clientHeight+2&&size>13&&guard++<40){size-=1;box.style.fontSize=size+"px";}
+}
+function pageStep(d){renderPage(curPage+d);}
+function setPageMode(on){
+  pageMode=on;
+  $("#mPages").classList.toggle("on",on);
+  $("#mList").classList.toggle("on",!on);
+  $("#pageWrap").hidden=!on;
+  $("#listCard").hidden=on;
+  if(on)renderPage(curPage);
+}
+$("#mPages").onclick=()=>setPageMode(true);
+$("#mList").onclick=()=>setPageMode(false);
+$("#pPrev").onclick=()=>pageStep(-1);
+$("#pNext").onclick=()=>pageStep(1);
+$("#pOpenSurah").onclick=()=>{const l=ayahsOfPage(curPage);if(l.length)openSurah(l[0].s,l[0].a);};
+$("#pageText").addEventListener("click",e=>{
+  const a=e.target.closest(".payah");if(!a)return;
+  const sN=+a.dataset.s,aN=+a.dataset.a;
+  playList([{s:sN,a:aN}],(byN[sN]?byN[sN].name:"")+" · آية "+ar(aN));
+});
+(function(){
+  const w=$("#pageWrap");let x0=null,y0=null;
+  w.addEventListener("touchstart",e=>{const t=e.changedTouches[0];x0=t.clientX;y0=t.clientY;},{passive:true});
+  w.addEventListener("touchend",e=>{
+    if(x0===null)return;const t=e.changedTouches[0];
+    const dx=t.clientX-x0,dy=t.clientY-y0;x0=null;y0=null;
+    if(Math.abs(dx)<45||Math.abs(dy)>Math.abs(dx))return;
+    pageStep(dx<0?1:-1);
+  },{passive:true});
+})();
+window.addEventListener("resize",()=>{if(pageMode&&PAGES)fitPage();});
+
+$$("nav.tabs button").forEach(b=>b.onclick=()=>{stopAll();show(b.dataset.view);if(b.dataset.view==="home")renderHome();if(b.dataset.view==="adhkar")renderAdhkar();if(b.dataset.view==="list")setPageMode(pageMode);});
 $("#adhSel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;adhSec=b.dataset.s;renderAdhkar();});
 $("#adhReset").onclick=()=>{if(!ADH)return;S.adh={d:today(),c:{}};save();renderAdhkar();toast("عدّادات النهاردة اتصفّرت");};
 $("#backBtn").onclick=()=>{stopAll();show("list");};
