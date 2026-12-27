@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قرآن وأحاديث</title>
 <meta name="theme-color" content="#04182C">
-<meta name="app-version" content="2026-12-27.6">
+<meta name="app-version" content="2026-12-27.7">
 <meta name="description" content="ورد يومي: جزء عمّ بالتلاوة والتسميع، والأربعون النووية. يعمل من غير نت.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
@@ -224,7 +224,7 @@ body.playerOn .pagewrap{height:calc(100dvh - 330px)}
       </div>
       <div class="muted" style="margin-top:8px">تنزيل الصوت للأوفلاين بقى لكل سورة لوحدها من جوّه السورة.</div>
     </div>
-    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.6</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
+    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.7</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
 <br>أذكار الصباح والمساء مسموعة بصوت مشاري العفاسي (أرشيف الإنترنت)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
   </section>
 
@@ -391,7 +391,7 @@ let TAF={},SAB={},ADH=null;let adhSec="morning";
 async function boot(){
   try{
     const rs=await Promise.all(["quran.json","hadiths.json","adhkar.json","pages.json"].map(u=>fetch(u,{cache:"no-cache"})));
-    Q=await rs[0].json(); H=await rs[1].json(); PAGES=await rs[3].json();
+    Q=await rs[0].json(); H=await rs[1].json(); PAGES=await rs[3].json(); fixBasmala();
     try{ADH=await rs[2].json();}catch(e){ADH=null;}
     (async()=>{try{TAF=(await (await fetch("tafsir.json")).json()).surahs||{};}catch(e){}
                try{SAB=await (await fetch("sabab.json")).json();}catch(e){}})();
@@ -454,6 +454,30 @@ function renderAdhkar(){
 }
 
 /* ---------- quran progress ---------- */
+/* بعض السور آية ١ فيها البسملة جوّه النص — بنشيلها عشان متتكررش */
+const DIA=/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640\u06E1\u06E2\u06E5\u06E6]/;
+function normAr(c){return c==="ٱ"||c==="أ"||c==="إ"||c==="آ"?"ا":(c==="ى"?"ي":c);}
+function stripBasmala(t){
+  const target="بسم الله الرحمن الرحيم";
+  let i=0,j=0;
+  while(i<t.length&&j<target.length){
+    const ch=t[i];
+    if(DIA.test(ch)){i++;continue;}
+    if(normAr(ch)!==target[j])return t;
+    i++;j++;
+  }
+  if(j<target.length)return t;
+  while(i<t.length&&(DIA.test(t[i])||/\s/.test(t[i])))i++;
+  return t.slice(i);
+}
+function fixBasmala(){
+  if(!Q||!Q.surahs)return;
+  Q.surahs.forEach(su=>{
+    if(su.n===1||!su.ayahs||!su.ayahs.length)return;
+    su.ayahs[0].t=stripBasmala(su.ayahs[0].t);
+  });
+}
+
 function nextPos(){for(const s of Q.surahs){if(s.n<78)continue;const m=S.mem[s.n]||0;if(m<s.count)return{s:s.n,a:m+1};}return null;}
 function wirdItems(n){const p=nextPos();if(!p)return[];const out=[];let s=p.s,a=p.a;
   while(out.length<n){const su=byN[s];if(!su)break;out.push({s,a});a++;if(a>su.count){s++;a=1;if(!byN[s])break;}}return out;}
