@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قرآن وأحاديث</title>
 <meta name="theme-color" content="#04182C">
-<meta name="app-version" content="2026-12-27.4">
+<meta name="app-version" content="2026-12-27.5">
 <meta name="description" content="ورد يومي: جزء عمّ بالتلاوة والتسميع، والأربعون النووية. يعمل من غير نت.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
@@ -159,7 +159,7 @@ section.view.on{display:block}
 .modebar{display:flex;gap:8px;margin:0 0 10px}
 .modebar button{flex:1;padding:9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--dim)}
 .modebar button.on{background:var(--gold);color:#04182C;font-weight:700;border-color:var(--gold)}
-.pagewrap{display:flex;flex-direction:column;height:calc(100dvh - 232px);min-height:340px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px 6px;overflow:hidden}
+.pagewrap{display:flex;flex-direction:column;height:calc(100dvh - 232px);min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px 6px;overflow:hidden}
 .pagehead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .pnav{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:12.5px;color:var(--gold2);white-space:nowrap}
 .ptitle{display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--dim);min-width:0}
@@ -171,6 +171,7 @@ section.view.on{display:block}
 .psura{text-align:center;color:var(--gold2);font-weight:700;margin:6px 0 2px;font-size:1.05em}
 .pbasmala{text-align:center;color:var(--gold2);font-size:.92em;margin:0 0 6px}
 .pagefoot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-top:6px;font-size:11.5px}
+body.playerOn .pagewrap{height:calc(100dvh - 330px)}
 </style>
 </head>
 <body>
@@ -223,7 +224,7 @@ section.view.on{display:block}
       </div>
       <div class="muted" style="margin-top:8px">تنزيل الصوت للأوفلاين بقى لكل سورة لوحدها من جوّه السورة.</div>
     </div>
-    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.4</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
+    <div class="foot"><span style="opacity:.7">الإصدار 2026-12-27.5</span><br>التلاوة: الحصري، العفاسي، عبد الباسط، المنشاوي، السديس (everyayah.com)
 <br>أذكار الصباح والمساء مسموعة بصوت مشاري العفاسي (أرشيف الإنترنت)<br>النص القرآني: المصحف العثماني (api.alquran.cloud)<br>التفسير: التفسير الميسر — مجمع الملك فهد<br>الأحاديث: الأربعون النووية — النص والتخريج من sunnah.com، والشرح من hadeethenc.com<br>أسباب النزول: الواحدي، والمحرر في أسباب نزول القرآن</div>
   </section>
 
@@ -762,6 +763,9 @@ function updatePlayer(){
     $("#plCnt").textContent=ar(pl.rep+1)+" من "+ar(S.repeat||3);
   }
   $("#plPlay").textContent=pl.playing?"⏸":"▶";
+  const pOn=$("#player").classList.contains("on");
+  document.body.classList.toggle("playerOn",pOn);
+  if(typeof pageMode!=="undefined"&&pageMode&&typeof fitPage==="function")setTimeout(fitPage,60);
   $$("#plReps button").forEach(b=>b.classList.toggle("on",+b.dataset.n===(S.repeat||3)));
 }
 function stopAll(){
