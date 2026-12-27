@@ -1,5 +1,5 @@
 /* حفظ جزء عمّ — service worker */
-const V = "hifz-v13";
+const V = "hifz-v14";
 const SHELL = [
   "./",
   "./index.html",
